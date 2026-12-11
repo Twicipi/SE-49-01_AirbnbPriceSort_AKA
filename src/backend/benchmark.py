@@ -1,4 +1,4 @@
-"""Benchmark Merge Sort vs Insertion Sort lewat SortContext.execute().
+﻿"""Benchmark Merge Sort vs Insertion Sort lewat SortContext.execute().
 
 Jalankan dari root proyek:  python src/backend/benchmark.py
 """
@@ -22,7 +22,10 @@ from strategies.merge_sort import MergeSortStrategy  # noqa: E402
 
 SIZES = [100, 250, 500, 750, 1000, 2500, 5000]
 SCENARIOS = ["best", "average", "worst"]
-REPEATS = 3
+REPEATS_SMALL = 5  # n <= SMALL_LIMIT
+REPEATS_LARGE = 3  # n > SMALL_LIMIT (hemat waktu untuk Insertion Sort worst-case)
+SMALL_LIMIT = 1000
+WARMUP_RUNS = 1
 KEY = "price"
 
 RESULTS_PATH = BACKEND_DIR / "benchmark_results.json"
@@ -66,8 +69,14 @@ def run_benchmark(dataset) -> list[dict]:
         for scenario in SCENARIOS:
             for size in SIZES:
                 data = prepare_dataset(dataset, size, scenario)
+                repeats = REPEATS_SMALL if size <= SMALL_LIMIT else REPEATS_LARGE
                 times, comps, ok = [], [], True
-                for _ in range(REPEATS):
+                try:
+                    context.execute(data, KEY)  # warm-up, tidak dicatat
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[PERINGATAN] {strategy.name} {scenario} n={size}: error warm-up {exc!r}")
+                    continue
+                for _ in range(repeats):
                     try:
                         res = context.execute(data, KEY)
                     except Exception as exc:  # noqa: BLE001
@@ -87,7 +96,8 @@ def run_benchmark(dataset) -> list[dict]:
                         "algorithm": strategy.name,
                         "scenario": scenario,
                         "size": size,
-                        "repeats": REPEATS,
+                        "repeats": repeats,
+                        "warmup_runs": WARMUP_RUNS,
                         "avg_execution_time_ms": round(sum(times) / len(times), 4),
                         "runs_ms": times,
                         "comparisons": comps[0],
@@ -149,7 +159,11 @@ def main() -> None:
     print(f"Dataset bersih: {len(dataset)} listing")
     results = run_benchmark(dataset)
 
-    payload = {"sizes": SIZES, "scenarios": SCENARIOS, "repeats": REPEATS, "results": results}
+    payload = {"sizes": SIZES, "scenarios": SCENARIOS, "repeats_small": REPEATS_SMALL,
+        "repeats_large": REPEATS_LARGE,
+        "small_limit": SMALL_LIMIT,
+        "warmup_runs": WARMUP_RUNS,
+        "results": results}
     with open(RESULTS_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
     print(f"Hasil mentah disimpan di {RESULTS_PATH}")
@@ -162,3 +176,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
