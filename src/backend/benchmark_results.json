@@ -1,0 +1,292 @@
+{
+  "sizes": [
+    100,
+    250,
+    500,
+    750,
+    1000,
+    2500,
+    5000
+  ],
+  "scenarios": [
+    "best",
+    "average",
+    "worst"
+  ],
+  "repeats": 3,
+  "results": [
+    {
+      "algorithm": "merge",
+      "scenario": "best",
+      "size": 100,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.1491,
+      "runs_ms": [
+        0.1541,
+        0.1471,
+        0.1461
+      ],
+      "comparisons": 337
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "best",
+      "size": 250,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.4143,
+      "runs_ms": [
+        0.424,
+        0.4105,
+        0.4085
+      ],
+      "comparisons": 1030
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "best",
+      "size": 500,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.8052,
+      "runs_ms": [
+        0.8105,
+        0.8118,
+        0.7934
+      ],
+      "comparisons": 2325
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "best",
+      "size": 750,
+      "repeats": 3,
+      "avg_execution_time_ms": 2.3065,
+      "runs_ms": [
+        2.9957,
+        1.5847,
+        2.3391
+      ],
+      "comparisons": 3634
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "best",
+      "size": 1000,
+      "repeats": 3,
+      "avg_execution_time_ms": 1.8112,
+      "runs_ms": [
+        1.804,
+        1.7722,
+        1.8574
+      ],
+      "comparisons": 5172
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "best",
+      "size": 2500,
+      "repeats": 3,
+      "avg_execution_time_ms": 7.591,
+      "runs_ms": [
+        6.3133,
+        4.9736,
+        11.486
+      ],
+      "comparisons": 14360
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "best",
+      "size": 5000,
+      "repeats": 3,
+      "avg_execution_time_ms": 12.1733,
+      "runs_ms": [
+        12.6479,
+        12.2186,
+        11.6533
+      ],
+      "comparisons": 31390
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "average",
+      "size": 100,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.1972,
+      "runs_ms": [
+        0.2663,
+        0.1643,
+        0.1611
+      ],
+      "comparisons": 548
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "average",
+      "size": 250,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.5322,
+      "runs_ms": [
+        0.5523,
+        0.5176,
+        0.5268
+      ],
+      "comparisons": 1672
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "average",
+      "size": 500,
+      "repeats": 3,
+      "avg_execution_time_ms": 1.1888,
+      "runs_ms": [
+        1.2468,
+        1.1582,
+        1.1614
+      ],
+      "comparisons": 3838
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "average",
+      "size": 750,
+      "repeats": 3,
+      "avg_execution_time_ms": 2.0817,
+      "runs_ms": [
+        2.8663,
+        1.6791,
+        1.6996
+      ],
+      "comparisons": 6230
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "average",
+      "size": 1000,
+      "repeats": 3,
+      "avg_execution_time_ms": 2.7819,
+      "runs_ms": [
+        2.8148,
+        3.2005,
+        2.3304
+      ],
+      "comparisons": 8691
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "average",
+      "size": 2500,
+      "repeats": 3,
+      "avg_execution_time_ms": 8.5222,
+      "runs_ms": [
+        7.6902,
+        8.0427,
+        9.8338
+      ],
+      "comparisons": 25097
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "average",
+      "size": 5000,
+      "repeats": 3,
+      "avg_execution_time_ms": 15.7799,
+      "runs_ms": [
+        16.1158,
+        16.4265,
+        14.7974
+      ],
+      "comparisons": 55231
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "worst",
+      "size": 100,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.1609,
+      "runs_ms": [
+        0.173,
+        0.1556,
+        0.1542
+      ],
+      "comparisons": 377
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "worst",
+      "size": 250,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.4378,
+      "runs_ms": [
+        0.4458,
+        0.4367,
+        0.431
+      ],
+      "comparisons": 1132
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "worst",
+      "size": 500,
+      "repeats": 3,
+      "avg_execution_time_ms": 0.9656,
+      "runs_ms": [
+        0.9561,
+        0.9511,
+        0.9896
+      ],
+      "comparisons": 2555
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "worst",
+      "size": 750,
+      "repeats": 3,
+      "avg_execution_time_ms": 1.4328,
+      "runs_ms": [
+        1.4371,
+        1.4667,
+        1.3946
+      ],
+      "comparisons": 4055
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "worst",
+      "size": 1000,
+      "repeats": 3,
+      "avg_execution_time_ms": 1.9151,
+      "runs_ms": [
+        1.9961,
+        1.8783,
+        1.8709
+      ],
+      "comparisons": 5726
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "worst",
+      "size": 2500,
+      "repeats": 3,
+      "avg_execution_time_ms": 5.8755,
+      "runs_ms": [
+        6.5536,
+        5.4475,
+        5.6254
+      ],
+      "comparisons": 15909
+    },
+    {
+      "algorithm": "merge",
+      "scenario": "worst",
+      "size": 5000,
+      "repeats": 3,
+      "avg_execution_time_ms": 12.297,
+      "runs_ms": [
+        12.9341,
+        12.089,
+        11.8678
+      ],
+      "comparisons": 34036
+    }
+  ]
+}
