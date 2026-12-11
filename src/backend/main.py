@@ -89,7 +89,7 @@ def benchmark_summary():
     if not BENCHMARK_JSON.exists():
         raise HTTPException(
             status_code=404,
-            detail="benchmark_results.json belum ada. Jalankan: python src/backend/benchmark.py",
+            detail="benchmark_results.json belum ada. Jalankan: python -m src.backend.benchmark",
         )
     with open(BENCHMARK_JSON, encoding="utf-8") as f:
         return json.load(f)
