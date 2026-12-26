@@ -1,18 +1,20 @@
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-build/
-dist/
+# Java build outputs
+out/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
 
-# Virtual environment
-venv/
-.venv/
+# Benchmark export files
+benchmark_results*.json
 
 # OS / IDE
 .DS_Store
+Thumbs.db
 .idea/
+*.iml
 .vscode/
+.classpath
+.project
+.settings/
