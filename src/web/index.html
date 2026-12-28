@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYC Airbnb Dataset — Pengurutan Harga Listing</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span>NYC Airbnb Dataset</span>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-label">Layanan properti</div>
+        <button class="nav-item active" data-view="catalog" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <path d="M8 9h8M8 13h5"></path>
+          </svg>
+          <span>Katalog listing</span>
+        </button>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-label">Analisis</div>
+        <button class="nav-item" data-view="quick" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span>Uji cepat</span>
+        </button>
+        <button class="nav-item" data-view="benchmark" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span>Laporan pengujian</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN AREA -->
+    <div class="main-column">
+      <header class="breadcrumb-bar">
+        <div class="breadcrumb-inner" id="breadcrumb">
+          <span class="crumb-muted">Pengurutan harga</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">Katalog</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: KATALOG LISTING -->
+        <section id="view-catalog" class="view active">
+          <div class="page-head">
+            <div>
+              <h1>Katalog listing</h1>
+              <p class="page-sub" id="catalogSubtitle">Memuat listing valid dari NYC Airbnb Open Data...</p>
+            </div>
+            <div class="algo-switch-wrap">
+              <span class="algo-switch-label">Algoritma pengurutan</span>
+              <div class="segmented" role="group" aria-label="Pilih algoritma pengurutan">
+                <button type="button" class="seg-btn active" data-algo="merge">Merge rekursif</button>
+                <button type="button" class="seg-btn" data-algo="insertion">Insertion iteratif</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <!-- Search bar + Sample & Scenario row -->
+            <div class="filter-row search-row">
+              <div class="search-toolbar">
+                <form id="searchForm" class="search-group">
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input id="searchInput" type="text" placeholder="Cari nama listing, area, atau ID (contoh: 2539)" />
+                  </div>
+                  <button type="submit" class="btn-outline">Cari</button>
+                </form>
+                <div class="toolbar-selects">
+                  <select id="catalogSize" aria-label="Ukuran sampel">
+                    <option value="100">n = 100</option>
+                    <option value="500">n = 500</option>
+                    <option value="1000" selected>n = 1.000</option>
+                    <option value="2500">n = 2.500</option>
+                    <option value="5000">n = 5.000</option>
+                    <option value="10000">n = 10.000</option>
+                    <option value="50000">n = 50.000</option>
+                  </select>
+                  <select id="catalogScenario" aria-label="Skenario input">
+                    <option value="best">Best (95% urut)</option>
+                    <option value="average" selected>Average (Acak)</option>
+                    <option value="worst">Worst (Terbalik)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" id="btnResetFilter" class="btn-text">Reset filter</button>
+            </div>
+
+            <!-- Borough pills -->
+            <div class="filter-row">
+              <div class="filter-label">Wilayah (Borough)</div>
+              <div class="pill-strip" id="boroughPills"></div>
+            </div>
+
+            <!-- Price range + Room type -->
+            <div class="filter-row filter-grid-row">
+              <div class="filter-block">
+                <div class="filter-label-between">
+                  <span>Rentang harga</span>
+                  <span class="range-hint" id="priceRangeHint">$10–$10.000</span>
+                </div>
+                <div class="price-inputs">
+                  <input id="minPrice" type="number" min="0" placeholder="Min. ($)" />
+                  <span class="dash">–</span>
+                  <input id="maxPrice" type="number" min="0" placeholder="Maks. ($)" />
+                </div>
+              </div>
+
+              <div class="filter-block">
+                <div class="filter-label">Tipe kamar</div>
+                <div class="pill-strip compact" id="roomTypePills"></div>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrap">
+              <table class="catalog-table">
+                <thead>
+                  <tr>
+                    <th class="col-id">listing_id</th>
+                    <th>Nama listing</th>
+                    <th>Wilayah</th>
+                    <th>Tipe kamar</th>
+                    <th class="num">Harga</th>
+                    <th class="col-action">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="catalogTableBody">
+                  <tr>
+                    <td colspan="6" class="empty-cell">Memuat katalog listing...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination footer -->
+            <div class="table-footer">
+              <div class="page-size-wrap">
+                <span>Baris per halaman</span>
+                <select id="pageSizeSelect">
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+              <div class="pagination-controls">
+                <span id="paginationInfo">0–0 dari 0</span>
+                <button type="button" class="icon-btn" id="btnPrevPage" aria-label="Halaman sebelumnya" disabled>&lsaquo;</button>
+                <button type="button" class="icon-btn" id="btnNextPage" aria-label="Halaman berikutnya" disabled>&rsaquo;</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: DETAIL HASIL PENGURUTAN -->
+        <section id="view-detail" class="view">
+          <div class="page-head">
+            <div>
+              <h1>Detail Hasil Pengurutan</h1>
+              <p class="page-sub">Lihat status pengurutan, detail listing, dan metrik uji algoritma.</p>
+            </div>
+            <button type="button" class="btn-outline" id="btnBackToCatalog">Kembali ke katalog</button>
+          </div>
+
+          <div class="detail-grid">
+            <!-- Left card: Ringkasan pengujian -->
+            <div class="surface-card detail-card">
+              <div class="detail-card-head">
+                <div class="detail-card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span>Ringkasan pengujian</span>
+                </div>
+                <button type="button" class="btn-outline btn-sm" id="btnSwitchAlgoDetail">
+                  &#8646; Uji Insertion Sort
+                </button>
+              </div>
+
+              <div class="detail-card-body">
+                <div class="status-row">
+                  <span class="badge-ok">&#10003; Terurut ascending</span>
+                  <span class="mono-id" id="detailListingCode">ID #—</span>
+                </div>
+
+                <div class="kpi-pair">
+                  <div class="kpi-box">
+                    <span class="kpi-label">Jumlah perbandingan</span>
+                    <strong class="kpi-number" id="detailComparisons">—</strong>
+                  </div>
+                  <div class="kpi-box">
+                    <span class="kpi-label">Waktu eksekusi</span>
+                    <strong class="kpi-number" id="detailTime">— <span class="kpi-unit">ms</span></strong>
+                  </div>
+                </div>
+
+                <div class="spec-grid">
+                  <div class="spec-item">
+                    <span>Algoritma</span>
+                    <strong id="detailAlgo">—</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Kompleksitas waktu</span>
+                    <strong id="detailComplexity">—</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Peringkat harga</span>
+                    <strong id="detailRank">—</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Ukuran sampel (n)</span>
+                    <strong id="detailSampleSize">—</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Metode ukur</span>
+                    <strong>Server (performance.now)</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Skenario input</span>
+                    <strong id="detailScenario">—</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right card: Detail listing -->
+            <div class="surface-card detail-card">
+              <div class="detail-card-head">
+                <div class="detail-card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+                  </svg>
+                  <span>Detail listing</span>
+                </div>
+              </div>
+
+              <div class="detail-card-body">
+                <div class="listing-visual-card">
+                  <div class="visual-borough" id="detailVisualBorough">Manhattan</div>
+                  <div class="visual-price" id="detailVisualPrice">$0</div>
+                  <div class="visual-caption">per malam (USD)</div>
+                  <div class="visual-room-pill" id="detailVisualRoom">Entire home/apt</div>
+                </div>
+
+                <div class="listing-meta-area">
+                  <div class="listing-location" id="detailLocation">Manhattan &middot; Midtown</div>
+                  <h2 class="listing-title" id="detailTitle">—</h2>
+                  <div class="listing-bottom-row">
+                    <strong class="listing-price-inline" id="detailPriceInline">$0</strong>
+                    <span class="listing-id-inline" id="detailIdInline">ID 0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: UJI CEPAT -->
+        <section id="view-quick" class="view">
+          <div class="page-head">
+            <div>
+              <h1>Uji cepat</h1>
+              <p class="page-sub">Bandingkan langsung Merge Sort (rekursif) dan Insertion Sort (iteratif) pada dataset yang sama.</p>
+            </div>
+          </div>
+
+          <div class="surface-card padded-card">
+            <form id="quickForm" class="quick-controls">
+              <label class="quick-field">
+                <span>Ukuran sampel (n)</span>
+                <select id="quickSize">
+                  <option value="100">100</option>
+                  <option value="250">250</option>
+                  <option value="500">500</option>
+                  <option value="750">750</option>
+                  <option value="1000" selected>1.000</option>
+                  <option value="2500">2.500</option>
+                  <option value="5000">5.000</option>
+                  <option value="10000">10.000</option>
+                </select>
+              </label>
+
+              <label class="quick-field">
+                <span>Skenario distribusi</span>
+                <select id="quickScenario">
+                  <option value="best">Best (95% terurut + 5% acak)</option>
+                  <option value="average" selected>Average (Acak)</option>
+                  <option value="worst">Worst (Terurut terbalik)</option>
+                </select>
+              </label>
+
+              <button type="submit" class="btn-warm" id="btnRunQuick">Jalankan uji cepat</button>
+            </form>
+            <p class="quick-note" id="quickStatus">Pilih ukuran sampel dan skenario, lalu jalankan perbandingan langsung.</p>
+          </div>
+
+          <div class="detail-grid" id="quickResultsGrid">
+            <div class="surface-card detail-card">
+              <div class="detail-card-head">
+                <div class="detail-card-title"><strong>Merge Sort (Rekursif)</strong></div>
+                <span class="tag-pill">O(n log n)</span>
+              </div>
+              <div class="detail-card-body">
+                <div class="kpi-pair">
+                  <div class="kpi-box">
+                    <span class="kpi-label">Waktu eksekusi</span>
+                    <strong class="kpi-number" id="quickMergeTime">— <span class="kpi-unit">ms</span></strong>
+                  </div>
+                  <div class="kpi-box">
+                    <span class="kpi-label">Perbandingan</span>
+                    <strong class="kpi-number" id="quickMergeComp">—</strong>
+                  </div>
+                </div>
+                <div class="spec-grid single">
+                  <div class="spec-item"><span>Kompleksitas ruang</span><strong>O(n)</strong></div>
+                  <div class="spec-item"><span>Stabilitas</span><strong>Stabil (&lt;= saat merge)</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card detail-card">
+              <div class="detail-card-head">
+                <div class="detail-card-title"><strong>Insertion Sort (Iteratif)</strong></div>
+                <span class="tag-pill">O(n) best · O(n&sup2;) worst</span>
+              </div>
+              <div class="detail-card-body">
+                <div class="kpi-pair">
+                  <div class="kpi-box">
+                    <span class="kpi-label">Waktu eksekusi</span>
+                    <strong class="kpi-number" id="quickInsTime">— <span class="kpi-unit">ms</span></strong>
+                  </div>
+                  <div class="kpi-box">
+                    <span class="kpi-label">Perbandingan</span>
+                    <strong class="kpi-number" id="quickInsComp">—</strong>
+                  </div>
+                </div>
+                <div class="spec-grid single">
+                  <div class="spec-item"><span>Kompleksitas ruang</span><strong>O(1) in-place</strong></div>
+                  <div class="spec-item"><span>Stabilitas</span><strong>Stabil (&gt; saat geser)</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: LAPORAN PENGUJIAN (BENCHMARK) -->
+        <section id="view-benchmark" class="view">
+          <div class="page-head">
+            <div>
+              <h1>Laporan pengujian</h1>
+              <p class="page-sub">Benchmark 42 titik uji (n = 100 s.d. 5.000 pada Best, Average, dan Worst Case) dengan V8 warm-up.</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn-outline" id="btnExportJson" disabled>Unduh JSON</button>
+              <button type="button" class="btn-warm" id="btnRunBenchmark">Jalankan benchmark</button>
+            </div>
+          </div>
+
+          <div class="surface-card padded-card">
+            <div class="chart-head">
+              <div>
+                <h2 class="section-title">Grafik Running Time (ms) vs Ukuran Data (n)</h2>
+                <p class="quick-note" id="benchStatus">Tekan <strong>Jalankan benchmark</strong> untuk menjalankan pengujian di server Node.js.</p>
+              </div>
+              <div class="chart-tools">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch merge"></span>Merge Sort</span>
+                  <span class="legend-item"><span class="swatch insertion"></span>Insertion Sort</span>
+                </div>
+                <select id="chartScenario" aria-label="Filter skenario grafik">
+                  <option value="all">Semua skenario</option>
+                  <option value="best">Best Case</option>
+                  <option value="average">Average Case</option>
+                  <option value="worst">Worst Case</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-stage">
+              <canvas id="benchChart"></canvas>
+              <div class="chart-tooltip" id="chartTooltip" hidden></div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="detail-card-head">
+              <span class="detail-card-title">Tabel Hasil Benchmark</span>
+              <span class="range-hint" id="benchTableMeta">Belum ada hasil</span>
+            </div>
+            <div class="table-wrap">
+              <table class="catalog-table">
+                <thead>
+                  <tr>
+                    <th>Algoritma</th>
+                    <th>Skenario</th>
+                    <th class="num">Ukuran (n)</th>
+                    <th class="num">Repeat</th>
+                    <th class="num">Avg Time (ms)</th>
+                    <th class="num">Perbandingan</th>
+                  </tr>
+                </thead>
+                <tbody id="benchTableBody">
+                  <tr>
+                    <td colspan="6" class="empty-cell">Tekan <strong>Jalankan benchmark</strong> untuk menampilkan data pengujian.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
