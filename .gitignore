@@ -1,20 +1,11 @@
-# Java build outputs
-out/
-*.class
-*.jar
-*.war
-*.ear
-hs_err_pid*
-
-# Benchmark export files
+# Node / Benchmark exports
+node_modules/
 benchmark_results*.json
+public/
 
 # OS / IDE
 .DS_Store
 Thumbs.db
 .idea/
-*.iml
 .vscode/
-.classpath
-.project
-.settings/
+*.mp4
